@@ -1,11 +1,15 @@
-# DPDP readiness register (prototype)
-Sample data only. The checks are simplified scenario rules, not an official legal determination.
-Rules decide Pass/Fail/Unknown. The LLM (Gemini) only explains a finding.
+DPDP Readiness Register
 
-## Deploy on Vercel
-1. Push these files to a GitHub repository (keep the `api` folder).
-2. In Vercel, import the repository.
-3. Add the environment variable `GEMINI_API_KEY` (optional: `GEMINI_MODEL`).
-4. Deploy. If you add the variable later, redeploy.
+A demo that checks fictional Sunrise University records for privacy and security gaps using simplified DPDP and CERT-In inspired rules. **Not legal advice or an official compliance decision.**
 
-Never put the API key in the code or in GitHub.
+## Checks
+
+Consent, erasure requests and complaints, vendor reviews, safeguards, and log retention/location. Results are Pass, Fail, or Unknown. AI only explains findings; rules determine results.
+
+## Try it
+
+Review the Dashboard, explore gaps in Report, edit records in Data inventory, then download the report. Use sample data only. Edits stay in your browser; there is no login or live system connection.
+
+## Deploy
+
+Push files to GitHub, import into Vercel, add `GEMINI_API_KEY`, and deploy.
