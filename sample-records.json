@@ -1,0 +1,175 @@
+{
+ "inventory": {
+  "cols": [
+   "Data type",
+   "Purpose",
+   "Sensitivity",
+   "Consent status",
+   "Retention / erasure",
+   "Safeguard"
+  ],
+  "rows": [
+   [
+    "Admission records",
+    "Student admissions",
+    "Medium",
+    "Not needed",
+    "Retention set",
+    "Encryption, access control"
+   ],
+   [
+    "Alumni contacts",
+    "Newsletter",
+    "Low",
+    "Missing",
+    "Retention set",
+    "Access control"
+   ],
+   [
+    "Health records",
+    "Campus clinic",
+    "High",
+    "Recorded",
+    "Retention set",
+    ""
+   ],
+   [
+    "Library accounts",
+    "Book lending",
+    "Low",
+    "Not needed",
+    "Erasure requested",
+    "Access control"
+   ],
+   [
+    "Event photos",
+    "College publicity",
+    "Medium",
+    null,
+    "Not set",
+    "Encryption"
+   ]
+  ]
+ },
+ "vendors": {
+  "cols": [
+   "Vendor name",
+   "Data handled",
+   "Risk level",
+   "Last review date",
+   "Safeguards"
+  ],
+  "rows": [
+   [
+    "CloudNine Hosting",
+    "All systems",
+    "High",
+    "2026-08-12",
+    "Encryption, contract clauses"
+   ],
+   [
+    "MailKite",
+    "Alumni contacts",
+    "Low",
+    "2026-05-20",
+    ""
+   ],
+   [
+    "LabTrack",
+    "Health records",
+    "High",
+    "",
+    "Access control"
+   ],
+   [
+    "PayBridge",
+    "Fee payments",
+    "High",
+    "2026-10-01",
+    "Encryption, contract clauses"
+   ],
+   [
+    "SnapStore",
+    "Event photos",
+    "Medium",
+    "2026-02-01",
+    null
+   ]
+  ]
+ },
+ "requests": {
+  "cols": [
+   "ID",
+   "Type",
+   "Received",
+   "Target date",
+   "Status"
+  ],
+  "rows": [
+   [
+    "R-101",
+    "Erasure",
+    "2026-11-02",
+    "2026-12-02",
+    "Open"
+   ],
+   [
+    "R-102",
+    "Grievance",
+    "2026-09-10",
+    "2026-12-09",
+    "Open"
+   ],
+   [
+    "R-103",
+    "Erasure",
+    "2026-12-12",
+    "2027-01-11",
+    ""
+   ],
+   [
+    "R-104",
+    "Grievance",
+    "2026-12-01",
+    "2027-03-01",
+    "Open"
+   ],
+   [
+    "R-105",
+    "Erasure",
+    "2026-10-05",
+    "2026-11-04",
+    "Closed"
+   ]
+  ]
+ },
+ "logs": {
+  "cols": [
+   "System",
+   "Retention (days)",
+   "Stored in India"
+  ],
+  "rows": [
+   [
+    "Student portal",
+    365,
+    "Yes"
+   ],
+   [
+    "Clinic server",
+    90,
+    "Yes"
+   ],
+   [
+    "Mail server",
+    200,
+    "No"
+   ],
+   [
+    "Library system",
+    null,
+    "Yes"
+   ]
+  ]
+ }
+}

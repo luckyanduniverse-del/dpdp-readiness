@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DPDP readiness register</title>
+<meta name="claude:search" content="A simulated privacy compliance dashboard for a fictional university. It runs five DPDP and CERT-In readiness checks over sample data inventory, vendor, request and log records, and lists gaps with suggested fixes.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f5f7;--card:#fff;--ink:#14273d;--mute:#566677;--line:#d3dce4;--accent:#1d5fa8;--fail:#b3261e;--unk:#8a5a00;--pass:#1c7048;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a27;--card:#172536;--ink:#e6edf4;--mute:#9fb0c0;--line:#2c3e52;--accent:#7db5f0;--fail:#ff8f85;--unk:#f0bd5a;--pass:#6fd1a0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a27;--card:#172536;--ink:#e6edf4;--mute:#9fb0c0;--line:#2c3e52;--accent:#7db5f0;--fail:#ff8f85;--unk:#f0bd5a;--pass:#6fd1a0}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:20px 16px 40px}
+h1,h2{font-family:"IBM Plex Serif",Georgia,serif;margin:0}
+h1{font-size:26px}h2{font-size:19px;margin:28px 0 8px}
+p{color:var(--mute);margin:4px 0}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--ink);margin-top:16px}
+nav a{padding:8px 12px;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.Fail{color:var(--fail);font-weight:600}.Unknown{color:var(--unk);font-weight:600}.Pass{color:var(--pass);font-weight:600}
+.sum{font-size:18px;color:var(--ink);margin:20px 0 0}
+.row{display:grid;grid-template-columns:150px 1fr 130px;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--line)}
+.cells{display:flex;gap:4px;flex-wrap:wrap}
+.cells span{width:30px;height:30px;display:grid;place-items:center;border:2px solid currentColor;font-size:14px}
+.cells .Fail{background:var(--fail);border-color:var(--fail);color:var(--card)}
+.load{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+details{background:var(--card);border:1px solid var(--line);padding:10px 12px;margin-top:8px}
+h3{margin:0;grid-column:1/-1;font-size:16px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);padding:12px;margin-top:8px}
+input,select{font:inherit;display:block;width:100%;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.load input{width:auto;display:inline-block}
+textarea{width:100%;height:220px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>DPDP readiness register</h1>
+<p>Sunrise University (fictional). All records are sample data, as of 26 December 2026.</p>
+<p><b>Prototype.</b> The checks are simplified rules based on this scenario. They are not an official legal determination.</p>
+<div class="load"><b>Load records:</b> <button id="a">Sample: baseline</button> <button id="b">Sample: after changes</button> <label>Upload JSON <input id="file" type="file" accept=".json"></label></div>
+<p id="msg" role="status"></p>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<script>
+const TODAY=new Date("2026-12-26");
+const SAMPLE={
+inventory:{cols:["Data type","Purpose","Sensitivity","Consent status","Retention / erasure","Safeguard"],rows:[
+["Admission records","Student admissions","Medium","Not needed","Retention set","Encryption, access control"],
+["Alumni contacts","Newsletter","Low","Missing","Retention set","Access control"],
+["Health records","Campus clinic","High","Recorded","Retention set",""],
+["Library accounts","Book lending","Low","Not needed","Erasure requested","Access control"],
+["Event photos","College publicity","Medium",null,"Not set","Encryption"]]},
+vendors:{cols:["Vendor name","Data handled","Risk level","Last review date","Safeguards"],rows:[
+["CloudNine Hosting","All systems","High","2026-08-12","Encryption, contract clauses"],
+["MailKite","Alumni contacts","Low","2026-05-20",""],
+["LabTrack","Health records","High","","Access control"],
+["PayBridge","Fee payments","High","2026-10-01","Encryption, contract clauses"],
+["SnapStore","Event photos","Medium","2026-02-01",null]]},
+requests:{cols:["ID","Type","Received","Target date","Status"],rows:[
+["R-101","Erasure","2026-11-02","2026-12-02","Open"],
+["R-102","Grievance","2026-09-10","2026-12-09","Open"],
+["R-103","Erasure","2026-12-12","2027-01-11",""],
+["R-104","Grievance","2026-12-01","2027-03-01","Open"],
+["R-105","Erasure","2026-10-05","2026-11-04","Closed"]]},
+logs:{cols:["System","Retention (days)","Stored in India"],rows:[
+["Student portal",365,"Yes"],["Clinic server",90,"Yes"],["Mail server",200,"No"],["Library system",null,"Yes"]]}};
+
+const res=(name,status,why)=>({name,status,why});
+const checksFor=DATA=>[
+["Consent","High","DPDP s.6","Collect and store a consent record, or stop the processing.",
+ DATA.inventory.rows.filter(r=>r[3]!="Not needed").map(r=>!r[3]?res(r[0],"Unknown","Consent status not supplied"):r[3]=="Missing"?res(r[0],"Fail","No consent record"):res(r[0],"Pass"))],
+["Requests","High","DPDP ss.12-13, Rule 14","Assign an owner, record a status and respond.",
+ DATA.requests.rows.map(r=>!r[4]?res(r[0],"Fail",r[1]+" request has no status"):r[4]!="Closed"&&new Date(r[3])<TODAY?res(r[0],"Fail",r[1]+" request is past its target date"):res(r[0],"Pass"))],
+["Vendor","Medium","DPDP s.8(2), Rule 6; yearly review is this project’s own rule","Record the vendor’s safeguards and review the vendor at least yearly.",
+ DATA.vendors.rows.map(r=>r[4]===""?res(r[0],"Fail","No safeguards listed"):r[3]===""?res(r[0],"Fail","No review date"):r[3]&&TODAY-new Date(r[3])>365*864e5?res(r[0],"Fail","Last review is over a year old"):r[3]===null||r[4]===null?res(r[0],"Unknown","Review date or safeguards not supplied"):res(r[0],"Pass"))],
+["Safeguards","High","DPDP s.8(5), Rule 6","Apply and document encryption or access control.",
+ DATA.inventory.rows.map(r=>r[5]===null?res(r[0],"Unknown","Safeguard not supplied"):r[5]?res(r[0],"Pass"):res(r[0],"Fail","No safeguard listed"))],
+["Logs","High","CERT-In Directions 2022","Keep at least 180 days of logs within India.",
+ DATA.logs.rows.map(r=>r[2]=="No"?res(r[0],"Fail","Logs not kept in India"):r[1]===null?res(r[0],"Unknown","Retention period not supplied"):r[1]<180?res(r[0],"Fail","Retention is only "+r[1]+" days"):res(r[0],"Pass"))]];
+
+let DATA,CHECKS,all,gaps,prev=null,source="";
+const flat=c=>c.flatMap(([check,risk,basis,fix,items])=>items.map(i=>({...i,check,risk,basis,fix})));
+const count=s=>all.filter(i=>i.status==s).length;
+const clean=v=>v===null||typeof v=="number"?v:String(v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const plain=v=>String(v).replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(n));
+function load(raw,label){
+ const d={};
+ for(const k in SAMPLE){
+  const n=SAMPLE[k].cols.length,rows=raw?.[k]?.rows;
+  if(!Array.isArray(rows)||!rows.every(r=>Array.isArray(r)&&r.length==n))throw Error(`"${k}.rows" must be a list of rows with ${n} values each.`);
+  d[k]={cols:SAMPLE[k].cols,rows:rows.map(r=>r.map(clean))};
+ }
+ if(all)prev={all,source};
+ DATA=d;source=label;CHECKS=checksFor(d);all=flat(CHECKS);
+ gaps=all.filter(i=>i.status!="Pass").sort((a,b)=>(a.status=="Unknown")-(b.status=="Unknown")||(a.risk!="High")-(b.risk!="High"));
+ document.getElementById("msg").textContent=`Checks run on ${label}: ${all.length} results.`;
+}
+const changedSample=()=>{const d=structuredClone(SAMPLE);
+ d.inventory.rows[1][3]="Recorded";d.requests.rows[0][4]="Closed";d.logs.rows[0][1]=90;
+ d.vendors.rows.push(["QuickSurvey","Feedback responses","Medium","",""]);return d};
+function drift(){
+ if(!prev)return "<h2>Changes</h2><p>Load a second set of records, such as “Sample: after changes”, to compare.</p>";
+ const key=i=>i.check+"|"+i.name,old=new Map(prev.all.map(i=>[key(i),i])),now=new Set(all.map(key));
+ const rows=all.filter(i=>(old.get(key(i))?.status)!=i.status).map(i=>[i.check,i.name,old.get(key(i))?.status||"New record",i.status,i.why||"Resolved"]);
+ prev.all.filter(i=>!now.has(key(i))).forEach(i=>rows.push([i.check,i.name,i.status,"Removed","No longer in the records"]));
+ return `<h2>Changes since the last load or edit</h2><p>Compared with ${prev.source}.</p>`+(rows.length?table(["Check","Record","Before","Now","Detail"],rows):"<p>No results changed.</p>");
+}
+const evidence=g=>{const key=g.check=="Vendor"?"vendors":g.check=="Requests"?"requests":g.check=="Logs"?"logs":"inventory";
+ const row=DATA[key].rows.find(r=>r[0]==g.name);return DATA[key].cols.map((c,i)=>`${c}: ${row[i]===null?"not supplied":row[i]===""?"none":row[i]}`).join("; ")};
+const FORMS={inventory:{title:"data record",fields:[0,0,["Low","Medium","High"],["Recorded","Missing","Not needed"],["Retention set","Not set","Erasure requested","Erased"],"opt"]},
+ vendors:{title:"vendor",fields:[0,0,["Low","Medium","High"],"date","opt"]}};
+const editing={inventory:-1,vendors:-1};
+function section(k){
+ const {title,fields}=FORMS[k],i=editing[k],cur=i<0?null:DATA[k].rows[i];
+ const input=(f,n)=>{const v=cur?.[n]??"",label=SAMPLE[k].cols[n];
+  const el=Array.isArray(f)?`<select name="f${n}" required><option value="">Choose</option>${f.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select>`
+  :`<input name="f${n}" type="${f=="date"?"date":"text"}" value="${v}"${f===0?" required":""}>`;
+  return `<label>${label}${f=="opt"||f=="date"?" (blank if none)":""}${el}</label>`};
+ return table([...SAMPLE[k].cols,""],DATA[k].rows.map((r,n)=>[...r,`<button type="button" onclick="edit('${k}',${n})">Edit</button>`]))+
+ `<form id="form-${k}" onsubmit="save(event,'${k}')"><h3>${cur?"Edit":"Add"} ${title}</h3>${fields.map(input).join("")}<div><button>${cur?"Save changes":"Add "+title}</button> ${cur?`<button type="button" onclick="edit('${k}',-1)">Cancel</button>`:""}</div></form>`;
+}
+function edit(k,n){editing[k]=n;show();if(n>=0)document.getElementById("form-"+k).scrollIntoView()}
+const rawData=()=>{const d={};for(const k in DATA)d[k]={rows:DATA[k].rows.map(r=>r.map(v=>typeof v=="string"?plain(v):v))};return d};
+function save(e,k){
+ e.preventDefault();
+ const d=rawData(),i=editing[k],row=FORMS[k].fields.map((f,n)=>e.target.elements["f"+n].value.trim());
+ if(!row[0]||d[k].rows.some((r,n)=>n!=i&&String(r[0]).toLowerCase()==row[0].toLowerCase())){document.getElementById("msg").textContent=`Not saved: give a ${SAMPLE[k].cols[0].toLowerCase()} that isn’t already listed.`;return}
+ if(i<0)d[k].rows.push(row);else d[k].rows[i]=row;
+ editing[k]=-1;load(d,"your edited records");keep();
+ for(const id of ["a","b"])document.getElementById(id).setAttribute("aria-pressed",false);
+ show();
+}
+function keep(){try{localStorage.setItem("records",JSON.stringify(rawData()))}catch(x){}}
+const fixFor=g=>g.status=="Unknown"?"Supply the missing field and run the check again.":g.fix;
+const reportText=()=>plain([`# Readiness gap report (prototype)`,`Records: ${source}. As of 26 December 2026.`,`Simplified scenario checks, not an official legal determination.`,`Fail ${count("Fail")}, Unknown ${count("Unknown")}, Pass ${count("Pass")}`,"",
+ ...gaps.map(g=>`## ${g.check}: ${g.name} (${g.status}, ${g.risk} risk)\nFinding: ${g.why}\nEvidence: ${evidence(g)}\nReference: ${g.basis}\nSuggested fix: ${fixFor(g)}\n`)].join("\n"));
+const answers={};
+async function explain(btn,n){
+ const g=gaps[n],out=btn.parentElement.nextElementSibling;
+ const body=JSON.stringify({check:g.check,status:g.status,why:g.why,basis:g.basis,fix:fixFor(g)});
+ btn.disabled=true;out.textContent="Asking the model…";
+ try{
+  if(!answers[body]){const r=await fetch("/api/explain",{method:"POST",headers:{"Content-Type":"application/json"},body});
+   const d=await r.json();if(!r.ok)throw Error(d.error);answers[body]=d.text}
+  out.textContent="AI-generated, please verify:\n"+answers[body];
+ }catch(e){out.textContent="The AI explanation isn’t available right now. Use the suggested fix above."}
+ btn.disabled=false;
+}
+async function exportReport(){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([reportText()],{type:"text/markdown"}));
+ a.download="readiness-report.md";a.click();URL.revokeObjectURL(a.href);
+}
+const table=(cols,rows)=>`<div class="scroll"><table><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${v===null?'<span class="Unknown">Not supplied</span>':v===""?"None":v}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const PAGES={
+dashboard:["Dashboard",()=>`<p class="sum">${count("Fail")} results fail, ${count("Unknown")} are unknown and ${count("Pass")} pass, out of ${all.length}.</p>
+<h2>Results by check</h2><div class="scroll">${CHECKS.map(([n,risk,,,items])=>`<div class="row"><div><b>${n}</b><p>${risk} risk</p></div><div class="cells">${items.map(i=>{const t=`${i.name}: ${i.status}${i.why?", "+i.why:""}`;return `<span class="${i.status}" title="${t}" aria-label="${t}">${{Pass:"✓",Fail:"✕",Unknown:"?"}[i.status]}</span>`}).join("")}</div><div>${items.filter(i=>i.status=="Fail").length} of ${items.length} fail</div></div>`).join("")}</div>
+<h2>Gaps to fix first</h2>${table(["Record","Finding","Risk"],gaps.slice(0,5).map(g=>[g.name,g.why,g.risk]))}<p><a style="color:var(--accent)" href="#report">See all ${gaps.length} gaps in the report</a></p>`],
+inventory:["Data inventory",()=>`<h2>Data records</h2>${section("inventory")}<h2>Vendor records</h2>${section("vendors")}<h2>System logs</h2>${table(DATA.logs.cols,DATA.logs.rows)}`],
+requests:["Requests",()=>`<h2>Erasure and grievance requests</h2>${table(DATA.requests.cols,DATA.requests.rows)}`],
+changes:["Changes",drift],
+report:["Report",()=>`<h2>Readiness gap report</h2><p>Open a gap to see its evidence and suggested fix. Risk levels are this project’s own judgement.</p><p><button onclick="exportReport()">Download report</button></p><textarea id="out" hidden aria-label="Report text"></textarea>${gaps.map(g=>`<details><summary><span class="${g.status}">${g.status}</span>: ${g.name}, ${g.why} (${g.risk} risk)</summary><p>Evidence: ${evidence(g)}</p><p>Reference: ${g.basis}</p><p>Suggested fix: ${fixFor(g)}</p><p><button type="button" onclick="explain(this,${gaps.indexOf(g)})">Explain this gap</button></p><p style="white-space:pre-wrap" role="status"></p></details>`).join("")||"<p>No gaps found.</p>"}`]};
+
+function show(){
+ const key=PAGES[location.hash.slice(1)]?location.hash.slice(1):"dashboard";
+ document.getElementById("nav").innerHTML=Object.entries(PAGES).map(([k,[label]])=>`<a href="#${k}"${k==key?' aria-current="page"':""}>${label}</a>`).join("");
+ document.getElementById("main").innerHTML=PAGES[key][1]();
+}
+function run(raw,label,btn){
+ try{load(raw,label)}catch(e){document.getElementById("msg").textContent="Could not load: "+e.message;return}
+ for(const id of ["a","b"])document.getElementById(id).setAttribute("aria-pressed",id==btn);
+ editing.inventory=editing.vendors=-1;keep();show();
+}
+document.getElementById("a").onclick=()=>run(SAMPLE,"the baseline sample","a");
+document.getElementById("b").onclick=()=>run(changedSample(),"the changed sample","b");
+document.getElementById("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ let raw;try{raw=JSON.parse(await f.text())}catch(x){document.getElementById("msg").textContent="Could not load: the file is not valid JSON.";return}
+ run(raw,"your uploaded file");e.target.value=""};
+addEventListener("hashchange",show);
+let saved=null;try{saved=JSON.parse(localStorage.getItem("records"))}catch(x){}
+try{if(!saved)throw 0;load(saved,"your saved records");show()}catch(x){run(SAMPLE,"the baseline sample","a")}
+</script>
+</body>
+</html>
